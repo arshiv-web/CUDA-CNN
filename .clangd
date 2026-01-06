@@ -1,0 +1,4 @@
+CompileFlags:                     # Tweak the parse settings
+  Add: [--no-cuda-version-check, --cuda-path=/sw/pkgs/arc/cuda/12.8.1]
+  Remove: [-forward-unknown-to-host-compiler, --generate-code*, --options-file, -gencode, -Xcudafe, --diag_suppress=*, --expt-relaxed-constexpr, --expt-extended-lambda, -Xcompiler=*, --threads]
+  CompilationDatabase: lib/build

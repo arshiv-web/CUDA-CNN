@@ -1,0 +1,44 @@
+#!/bin/bash
+
+ASSIGNMENT=final_project
+if [ "$#" -lt 1 ]; then
+	echo "Usage: $0 [filename.cu]"
+	exit 1
+fi
+
+FILE="$1"
+
+if [[ ! -e "$FILE" ]]; then
+    echo "Error: $FILE does not exist" >&2
+    exit 1
+fi
+
+if [[ ! -f "$FILE" ]]; then
+    echo "Error: $FILE is not a regular file" >&2
+    exit 1
+fi
+
+# Check: mime type starts with text/x-c
+mime=$(file -b --mime-type -- "$FILE")
+if [[ "$mime" != text/x-c* ]]; then
+    echo "Error: $FILE doesn't seem to be source code: found $(file -b "$FILE")" >&2
+    exit 1
+fi
+
+(
+    set -e
+    chmod 600 "$FILE"
+    cp -f "$FILE" /scratch/eecs471f25_class_root/eecs471f25_class/all_sub/$USER/assignment-$ASSIGNMENT/$USER-assignment-$ASSIGNMENT.cu
+    nfs4_setfacl -a "A::bencs:RWX" /scratch/eecs471f25_class_root/eecs471f25_class/all_sub/$USER/assignment-$ASSIGNMENT/$USER-assignment-$ASSIGNMENT.cu
+    nfs4_setfacl -a "A::reetudas:RWX" /scratch/eecs471f25_class_root/eecs471f25_class/all_sub/$USER/assignment-$ASSIGNMENT/$USER-assignment-$ASSIGNMENT.cu
+)
+if [ $? -eq 0 ]; then
+    echo ✅ Submission received for assignment $ASSIGNMENT!
+    mail -a "$FILE" -s "[EECS 471] Assignment $ASSIGNMENT Submission" -r "$(whoami)@umich.edu" "$(whoami)@umich.edu" <<EOF
+Thank you for submitting assignment $ASSIGNMENT at $(date)! Your code has been attached as reference.
+
+Please do not reply to this email. (It will go right back to you!)
+EOF
+else
+    echo ❌ Submission failed!
+fi
